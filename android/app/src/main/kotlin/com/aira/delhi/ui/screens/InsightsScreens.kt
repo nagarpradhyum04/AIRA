@@ -106,7 +106,14 @@ fun PredictionScreen(
                         Spacer(Modifier.height(12.dp))
 
                         val chartPoints = buildList {
-                            add(ChartPoint("Now", p.currentAqi.toFloat()))
+                            add(
+                                ChartPoint(
+                                    label = "Now",
+                                    value = p.currentAqi.toFloat(),
+                                    low = p.currentAqi.toFloat(),
+                                    high = p.currentAqi.toFloat(),
+                                )
+                            )
                             p.forecasts.forEach { fc ->
                                 add(
                                     ChartPoint(

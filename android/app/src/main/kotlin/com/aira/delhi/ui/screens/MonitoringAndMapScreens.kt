@@ -122,6 +122,12 @@ fun MonitoringScreen(
                         },
                     )
                 } else {
+                    if (s.isOfflineCache) {
+                        OfflineBanner(
+                            cacheAgeMinutes = s.cacheAgeMinutes,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                    }
                     PullToRefreshBox(
                         isRefreshing = isRefreshing,
                         onRefresh = {
@@ -136,9 +142,6 @@ fun MonitoringScreen(
                             contentPadding = PaddingValues(16.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            if (s.isOfflineCache) {
-                                item { OfflineBanner(s.cacheAgeMinutes) }
-                            }
                             items(s.data, key = { it.stationId }) { station ->
                                 StationRowCard(station = station, onClick = { selectedStation = station })
                             }

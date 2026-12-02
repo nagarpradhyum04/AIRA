@@ -108,11 +108,13 @@ fun AiraAppRoot(
                 AuthScreen(
                     sessionViewModel = sessionVm,
                     onAuthenticated = {
+                        dashboardVm.refreshAll()
                         navController.navigate("dashboard") {
                             popUpTo("auth") { inclusive = true }
                         }
                     },
                     onContinueGuest = {
+                        dashboardVm.refreshAll()
                         navController.navigate("dashboard") {
                             popUpTo("auth") { inclusive = true }
                         }
@@ -121,6 +123,10 @@ fun AiraAppRoot(
             }
 
             composable("dashboard") {
+                LaunchedEffect(Unit) {
+                    dashboardVm.loadDashboardIfNeeded()
+                    dashboardVm.loadStationsIfNeeded()
+                }
                 DashboardScreen(
                     viewModel = dashboardVm,
                     sessionViewModel = sessionVm,
@@ -132,6 +138,7 @@ fun AiraAppRoot(
             }
 
             composable("monitoring") {
+                LaunchedEffect(Unit) { dashboardVm.loadStationsIfNeeded() }
                 MonitoringScreen(
                     viewModel = dashboardVm,
                     onSelectStationForPrediction = { stId ->
@@ -146,6 +153,7 @@ fun AiraAppRoot(
             }
 
             composable("map") {
+                LaunchedEffect(Unit) { dashboardVm.loadStationsIfNeeded() }
                 PollutionMapScreen(
                     viewModel = dashboardVm,
                     onOpenForecast = { stId ->

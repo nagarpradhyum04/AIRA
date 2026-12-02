@@ -175,7 +175,19 @@ class DashboardMonitoringViewModel @Inject constructor(
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
-    init {
+    fun loadDashboardIfNeeded() {
+        if (_dashboardState.value !is UiState.Success) {
+            loadDashboard()
+        }
+    }
+
+    fun loadStationsIfNeeded() {
+        if (_stationsState.value !is UiState.Success) {
+            loadStations()
+        }
+    }
+
+    fun refreshAll() {
         loadDashboard()
         loadStations()
     }

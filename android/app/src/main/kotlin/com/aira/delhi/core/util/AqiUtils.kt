@@ -38,7 +38,11 @@ object AqiUtils {
     fun formatTimestampIst(isoString: String?): String {
         if (isoString.isNullOrBlank()) return "Unknown"
         return try {
-            val instant = Instant.parse(isoString)
+            val instant = runCatching { Instant.parse(isoString) }.getOrElse {
+                runCatching { java.time.OffsetDateTime.parse(isoString).toInstant() }.getOrElse {
+                    java.time.LocalDateTime.parse(isoString).toInstant(java.time.ZoneOffset.UTC)
+                }
+            }
             displayTimeFormatter.format(instant) + " IST"
         } catch (_: Exception) {
             isoString.take(16).replace("T", " ")
