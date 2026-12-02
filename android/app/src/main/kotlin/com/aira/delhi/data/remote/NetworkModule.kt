@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.work.WorkManager
 import com.aira.delhi.BuildConfig
+import com.aira.delhi.core.util.ServerConfig
 import com.aira.delhi.data.local.AiraDao
 import com.aira.delhi.data.local.AiraDatabase
 import com.aira.delhi.data.local.TokenManager
@@ -62,7 +63,7 @@ object NetworkModule {
     fun provideRetrofit(okHttpClient: OkHttpClient, json: Json): Retrofit {
         val contentType = "application/json".toMediaType()
         return Retrofit.Builder()
-            .baseUrl(BuildConfig.API_BASE_URL)
+            .baseUrl(ServerConfig.apiBaseUrl)
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory(contentType))
             .build()

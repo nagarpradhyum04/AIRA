@@ -25,11 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import coil.compose.AsyncImage
-import com.aira.delhi.BuildConfig
 import com.aira.delhi.core.theme.BlueAccent
 import com.aira.delhi.core.theme.GreenAccent
 import com.aira.delhi.core.ui.*
 import com.aira.delhi.core.util.AqiUtils
+import com.aira.delhi.core.util.ServerConfig
 import com.aira.delhi.data.remote.dto.WhatIfRequestDto
 import com.aira.delhi.ui.viewmodel.ReportsAndAuthorityViewModel
 import com.aira.delhi.ui.viewmodel.SessionViewModel
@@ -258,7 +258,7 @@ fun ReportScreen(
                                 if (rep.imageUrls.isNotEmpty()) {
                                     Spacer(Modifier.height(6.dp))
                                     AsyncImage(
-                                        model = BuildConfig.SERVER_ROOT_URL + rep.imageUrls.first(),
+                                        model = ServerConfig.serverRootUrl + rep.imageUrls.first(),
                                         contentDescription = "Report image",
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(10.dp)),
