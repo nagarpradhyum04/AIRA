@@ -1,0 +1,54 @@
+{
+  "residual_stds": {
+    "24": 80.44,
+    "48": 80.16,
+    "72": 80.93
+  },
+  "feature_columns": [
+    "current_aqi",
+    "pm25",
+    "pm10",
+    "no2",
+    "so2",
+    "co",
+    "o3",
+    "temperature_c",
+    "humidity_pct",
+    "wind_speed_kmh",
+    "wind_dir_sin",
+    "wind_dir_cos",
+    "pressure_hpa",
+    "aqi_lag_3h",
+    "aqi_lag_6h",
+    "aqi_lag_24h",
+    "aqi_rolling_mean_24h",
+    "pm25_pm10_ratio",
+    "hour_sin",
+    "hour_cos",
+    "month_sin",
+    "month_cos",
+    "latitude",
+    "longitude"
+  ],
+  "model_name": "XGBoost Multi-Horizon AQI Regressor",
+  "model_version": "1.0.0",
+  "last_trained_at": "2026-12-02T18:56:17+00:00",
+  "trained_on": "Open-Meteo CAMS + Weather Historical Archive (Delhi-NCR, 85 days)",
+  "is_placeholder_baseline": false,
+  "metrics": {
+    "24h": {
+      "mae": 65.27,
+      "rmse": 85.33
+    },
+    "48h": {
+      "mae": 66.06,
+      "rmse": 87.46
+    },
+    "72h": {
+      "mae": 64.73,
+      "rmse": 82.18
+    }
+  },
+  "train_rows": 6297,
+  "val_rows": 1575
+}
