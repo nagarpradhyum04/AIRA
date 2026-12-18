@@ -6,18 +6,16 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.aira.delhi.core.ui.CloudNavItem
+import com.aira.delhi.core.ui.CloudWaveBottomBar
 import com.aira.delhi.ui.screens.*
 import com.aira.delhi.ui.viewmodel.*
-
-private data class BottomTab(val route: String, val label: String, val icon: ImageVector)
 
 @Composable
 fun AiraAppRoot(
@@ -35,11 +33,11 @@ fun AiraAppRoot(
 
     val bottomTabs = remember {
         listOf(
-            BottomTab("dashboard", "Home", Icons.Outlined.Home),
-            BottomTab("monitoring", "Live", Icons.Outlined.Sensors),
-            BottomTab("map", "Map", Icons.Outlined.Map),
-            BottomTab("prediction", "AI Forecast", Icons.Outlined.AutoGraph),
-            BottomTab("report", "Report", Icons.Outlined.ReportProblem),
+            CloudNavItem("dashboard", "Home", Icons.Outlined.Cloud),
+            CloudNavItem("monitoring", "Live", Icons.Outlined.Sensors),
+            CloudNavItem("map", "Map", Icons.Outlined.Map),
+            CloudNavItem("prediction", "Forecast", Icons.Outlined.AutoGraph),
+            CloudNavItem("report", "Report", Icons.Outlined.AddAPhoto),
         )
     }
     val bottomRoutes = remember { bottomTabs.map { it.route }.toSet() }
@@ -56,19 +54,14 @@ fun AiraAppRoot(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    bottomTabs.forEach { tab ->
-                        val selected = currentDestination?.hierarchy?.any { it.route == tab.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navigateTopTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label, maxLines = 1) },
-                        )
-                    }
-                }
+                CloudWaveBottomBar(
+                    items = bottomTabs,
+                    currentRoute = currentDestination?.route,
+                    onSelect = { navigateTopTab(it) },
+                )
             }
         },
     ) { innerPadding ->

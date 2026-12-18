@@ -32,7 +32,7 @@ class TokenManager @Inject constructor(
         }
     }
 
-    private val _darkThemeFlow = MutableStateFlow(prefs.getBoolean(KEY_DARK_THEME, false))
+    private val _darkThemeFlow = MutableStateFlow(prefs.getBoolean(KEY_DARK_THEME, true))
     val darkThemeFlow: StateFlow<Boolean> = _darkThemeFlow.asStateFlow()
 
     private val _unitsFlow = MutableStateFlow(prefs.getString(KEY_UNITS, "metric") ?: "metric")

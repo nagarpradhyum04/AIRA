@@ -345,26 +345,26 @@ fun PollutionMapScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Surface(
-                            color = GreenAccent.copy(alpha = 0.12f),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(
                                 "Cleaner: ${cleanest.area} (${cleanest.aqiValue})",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = GreenAccent,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.padding(8.dp),
                             )
                         }
                         Surface(
-                            color = Color(0xFFFDECEC),
+                            color = Color(0xFF3E1C1C),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(
                                 "Hotspot: ${worst.area} (${worst.aqiValue})",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = Color(0xFFB42318),
+                                color = Color(0xFFFCA5A5),
                                 modifier = Modifier.padding(8.dp),
                             )
                         }

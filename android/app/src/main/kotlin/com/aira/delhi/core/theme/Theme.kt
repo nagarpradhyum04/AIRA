@@ -27,33 +27,34 @@ private val LightColorScheme = lightColorScheme(
     error = Color(0xFFC62828),
 )
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFF56B4E9),
-    onPrimary = DarkBg,
-    primaryContainer = DarkCard,
-    onPrimaryContainer = DarkTextPrimary,
-    secondary = Color(0xFF4ADE80),
-    onSecondary = DarkBg,
-    secondaryContainer = Color(0xFF153226),
-    onSecondaryContainer = Color(0xFFA7F3D0),
-    tertiary = Color(0xFF7DD3FC),
-    background = DarkBg,
-    onBackground = DarkTextPrimary,
-    surface = DarkSurface,
-    onSurface = DarkTextPrimary,
-    surfaceVariant = DarkCard,
-    onSurfaceVariant = DarkTextSecondary,
-    outline = Color(0xFF2B3E52),
+private val CharcoalColorScheme = darkColorScheme(
+    primary = CopperAmber,
+    onPrimary = CharcoalBg,
+    primaryContainer = CharcoalCard,
+    onPrimaryContainer = CreamText,
+    secondary = EcoCabGreen,
+    onSecondary = CharcoalBg,
+    secondaryContainer = Color(0xFF23331A),
+    onSecondaryContainer = Color(0xFFC4EB9D),
+    tertiary = WarmSand,
+    onTertiary = CharcoalBg,
+    background = CharcoalBg,
+    onBackground = CreamText,
+    surface = CharcoalSurface,
+    onSurface = CreamText,
+    surfaceVariant = CharcoalCard,
+    onSurfaceVariant = MutedSandText,
+    outline = CharcoalBorder,
     error = Color(0xFFF87171),
 )
 
 @Composable
 fun AiraTheme(
-    darkTheme: Boolean = false,
+    darkTheme: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+        colorScheme = if (darkTheme) CharcoalColorScheme else LightColorScheme,
         typography = Typography,
         content = content,
     )

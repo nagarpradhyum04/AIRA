@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,14 +16,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.aira.delhi.core.theme.BlueAccent
-import com.aira.delhi.core.theme.GreenAccent
+import com.aira.delhi.core.theme.*
 import com.aira.delhi.core.ui.*
 import com.aira.delhi.core.util.AqiUtils
 import com.aira.delhi.data.remote.dto.AlertSettingsRequestDto
@@ -144,7 +146,7 @@ fun AlertsScreen(
                         EmptyState("No alerts recorded", "Air quality is currently within safe thresholds.")
                     } else {
                         s.data.forEach { alert ->
-                            val sevColor = if (alert.severity == "critical") Color(0xFFB42318) else Color(0xFFD97706)
+                            val sevColor = if (alert.severity == "critical") Color(0xFFF87171) else CopperAmber
                             SectionCard {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text(alert.title, style = MaterialTheme.typography.titleMedium, color = sevColor, modifier = Modifier.weight(1f))
@@ -184,6 +186,7 @@ fun RecommendationsScreen(
     onOpenHealthProfile: () -> Unit,
 ) {
     val state by careVm.recommendationsState.collectAsState()
+    var selectedTab by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(stationId) {
         careVm.loadRecommendations(stationId)
@@ -191,14 +194,24 @@ fun RecommendationsScreen(
 
     Column(modifier = Modifier.fillMaxSize()) {
         TopAppBar(
-            title = { Text("Smart Recommendations", fontWeight = FontWeight.Bold) },
+            title = { Text("PROTECTION & ADVICE", fontWeight = FontWeight.Bold) },
             navigationIcon = {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back") }
+                IconButton(onClick = onBack) {
+                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.primary)
+                }
             },
             actions = {
                 TextButton(onClick = onOpenHealthProfile) { Text("Health Profile") }
             },
         )
+
+        Box(modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+            SegmentedPillTabs(
+                options = listOf("Daily Guidance", "Purifiers & Masks"),
+                selectedIndex = selectedTab,
+                onSelect = { selectedTab = it },
+            )
+        }
 
         when (val s = state) {
             is UiState.Loading -> LoadingState("Personalizing guidance...")
@@ -212,62 +225,144 @@ fun RecommendationsScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    SectionCard {
-                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text("${r.stationName} · AQI ${r.currentAqi}", style = MaterialTheme.typography.titleMedium)
-                                Text("Risk Tier: ${r.riskTier}", style = MaterialTheme.typography.bodySmall, color = BlueAccent, fontWeight = FontWeight.SemiBold)
+                    if (selectedTab == 0) {
+                        SectionCard {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("${r.stationName} · AQI ${r.currentAqi}", style = MaterialTheme.typography.titleMedium)
+                                    Text("Risk Tier: ${r.riskTier}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                                }
+                                DataLabelBadge(r.dataLabel)
                             }
-                            DataLabelBadge(r.dataLabel)
+                            if (r.personalizedForHealthProfile) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(
+                                    "Tailored for Health Profile: ${r.vulnerabilityFactors.joinToString(", ")}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.secondary,
+                                )
+                            }
                         }
-                        if (r.personalizedForHealthProfile) {
+
+                        SectionCard {
+                            Text("Exposure Reduction", style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(6.dp))
-                            Text(
-                                "Tailored for Health Profile: ${r.vulnerabilityFactors.joinToString(", ")}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = GreenAccent,
-                            )
+                            Text("Mask: ${r.maskGuidance}", style = MaterialTheme.typography.bodyMedium)
+                            Spacer(Modifier.height(6.dp))
+                            Text("Indoor & Purifier: ${r.indoorAirGuidance}", style = MaterialTheme.typography.bodyMedium)
+                            Spacer(Modifier.height(6.dp))
+                            Text("Best Outdoor Window: ${r.bestTimeWindow}", style = MaterialTheme.typography.bodyMedium)
                         }
-                    }
 
-                    SectionCard {
-                        Text("Exposure Reduction", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(6.dp))
-                        Text("Mask: ${r.maskGuidance}", style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(6.dp))
-                        Text("Indoor & Purifier: ${r.indoorAirGuidance}", style = MaterialTheme.typography.bodyMedium)
-                        Spacer(Modifier.height(6.dp))
-                        Text("Best Outdoor Window: ${r.bestTimeWindow}", style = MaterialTheme.typography.bodyMedium)
-                    }
+                        SectionCard {
+                            Text("Cleaner Commute & Areas", style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.height(6.dp))
+                            r.commuteSuggestions.forEach { tip ->
+                                Text("• $tip", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp))
+                            }
+                            if (r.areasToAvoid.isNotEmpty()) {
+                                Spacer(Modifier.height(8.dp))
+                                Text("Areas to Avoid Now: " + r.areasToAvoid.joinToString { "${it.area} (${it.aqi})" }, style = MaterialTheme.typography.labelMedium, color = Color(0xFFF87171))
+                            }
+                            if (r.cleanerAreas.isNotEmpty()) {
+                                Text("Cleaner NCR Pockets: " + r.cleanerAreas.joinToString { "${it.area} (${it.aqi})" }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
+                            }
+                        }
 
-                    SectionCard {
-                        Text("Cleaner Commute & Areas", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(6.dp))
-                        r.commuteSuggestions.forEach { tip ->
-                            Text("• $tip", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp))
+                        SectionCard {
+                            Text("Personal Emission Reduction & Awareness", style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.height(6.dp))
+                            r.personalEmissionTips.forEach { tip ->
+                                Text("• $tip", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp))
+                            }
+                            Spacer(Modifier.height(6.dp))
+                            r.awarenessNotes.forEach { note ->
+                                Text(note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
-                        if (r.areasToAvoid.isNotEmpty()) {
-                            Spacer(Modifier.height(8.dp))
-                            Text("Areas to Avoid Now: " + r.areasToAvoid.joinToString { "${it.area} (${it.aqi})" }, style = MaterialTheme.typography.labelMedium, color = Color(0xFFB42318))
-                        }
-                        if (r.cleanerAreas.isNotEmpty()) {
-                            Text("Cleaner NCR Pockets: " + r.cleanerAreas.joinToString { "${it.area} (${it.aqi})" }, style = MaterialTheme.typography.labelMedium, color = GreenAccent)
-                        }
-                    }
+                    } else {
+                        // Reference-inspired Air Purifiers & Masks specification cards with warm sand bottom strip
+                        Text("Recommended Protection Gear (for AQI ${r.currentAqi})", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Informational filtration specifications matched to current Delhi-NCR particulate levels.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
 
-                    SectionCard {
-                        Text("Personal Emission Reduction & Awareness", style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(6.dp))
-                        r.personalEmissionTips.forEach { tip ->
-                            Text("• $tip", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(vertical = 2.dp))
-                        }
-                        Spacer(Modifier.height(6.dp))
-                        r.awarenessNotes.forEach { note ->
-                            Text(note, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        ProtectionGearCard(
+                            title = "True HEPA H13 Room Purifier",
+                            specTitle = "CADR >= 320 m³/h · 99.97% @ 0.3µm",
+                            description = "Captures ultra-fine PM2.5 & indoor smoke in closed bedrooms up to 400 sq ft.",
+                            footerLabel = "Recommended for AQI > 200 · Indoor",
+                            icon = Icons.Outlined.Air,
+                        )
+                        ProtectionGearCard(
+                            title = "Certified N95 / FFP2 Respirator",
+                            specTitle = ">= 95% Non-Oil Particulate Filtration",
+                            description = "Tight nasal-bridge seal prevents PM2.5 bypass during Ring Road & Metro commutes.",
+                            footerLabel = "Essential for AQI > 150 · Commute",
+                            icon = Icons.Outlined.Masks,
+                        )
+                        ProtectionGearCard(
+                            title = "Activated Carbon + HEPA Cabin Filter",
+                            specTitle = "Adsorbs NO2, VOCs & Exhaust Odors",
+                            description = "Pair with vehicle AC recirculation mode on congested arterial corridors.",
+                            footerLabel = "Traffic & Dust Corridors",
+                            icon = Icons.Outlined.FilterAlt,
+                        )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ProtectionGearCard(
+    title: String,
+    specTitle: String,
+    description: String,
+    footerLabel: String,
+    icon: ImageVector,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surface),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(specTitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Box(
+                modifier = Modifier
+                    .size(58.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = WarmSand, modifier = Modifier.size(32.dp))
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(WarmSand)
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+        ) {
+            Text(
+                text = footerLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = CharcoalBg,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }

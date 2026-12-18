@@ -56,7 +56,6 @@ class AiraRepository @Inject constructor(
             fullName = resp.user.fullName,
             role = resp.user.role,
         )
-        tokenManager.setDarkTheme(resp.user.themeMode == "dark")
         tokenManager.setUnits(resp.user.preferredUnits)
         return resp
     }

@@ -20,9 +20,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.aira.delhi.core.theme.BlueAccent
-import com.aira.delhi.core.theme.GreenAccent
-import com.aira.delhi.core.theme.NavyPrimary
+import com.aira.delhi.core.theme.CharcoalBg
+import com.aira.delhi.core.theme.CharcoalCard
+import com.aira.delhi.core.theme.CopperAmber
+import com.aira.delhi.core.theme.EcoCabGreen
+import com.aira.delhi.core.theme.ShieldBlue
+import com.aira.delhi.core.theme.WarmSand
+import com.aira.delhi.core.ui.CitySkylineIllustration
 import com.aira.delhi.core.ui.SectionCard
 import com.aira.delhi.ui.viewmodel.SessionViewModel
 import kotlinx.coroutines.delay
@@ -40,7 +44,7 @@ fun SplashScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(listOf(NavyPrimary, BlueAccent))
+                Brush.verticalGradient(listOf(CharcoalBg, CharcoalCard))
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -53,13 +57,13 @@ fun SplashScreen(
                 modifier = Modifier
                     .size(84.dp)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.16f)),
+                    .background(CopperAmber.copy(alpha = 0.18f)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Air,
                     contentDescription = "AIRA Logo",
-                    tint = Color.White,
+                    tint = CopperAmber,
                     modifier = Modifier.size(48.dp),
                 )
             }
@@ -71,15 +75,18 @@ fun SplashScreen(
             Text(
                 text = "AI-Powered Air Pollution Monitoring,\nPrediction & Control-Support · Delhi-NCR",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.88f),
+                color = WarmSand,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(12.dp))
             CircularProgressIndicator(
-                color = Color.White,
+                color = CopperAmber,
                 strokeWidth = 3.dp,
                 modifier = Modifier.size(28.dp),
             )
+        }
+        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+            CitySkylineIllustration(accentColor = CopperAmber, stationCode = "DL_ITO")
         }
     }
 }
@@ -101,19 +108,19 @@ fun OnboardingScreen(
                 title = "Real-Time Delhi-NCR Monitoring",
                 body = "Track official Indian CPCB NAQI scores, PM2.5, PM10, NO2, SO2, CO, and O3 across Delhi, Noida, Gurugram, Faridabad, and Ghaziabad with transparent data provenance.",
                 icon = Icons.Outlined.Sensors,
-                accent = GreenAccent,
+                accent = EcoCabGreen,
             ),
             OnboardingPage(
                 title = "XGBoost 24h–72h AI Forecasting",
                 body = "View multi-horizon pollution forecasts with confidence intervals, estimated source apportionment, and cleaner vs. hotspot zones on an interactive NCR map.",
                 icon = Icons.Outlined.AutoGraph,
-                accent = BlueAccent,
+                accent = ShieldBlue,
             ),
             OnboardingPage(
                 title = "Personalized Protection & Policy Action",
                 body = "Get early-warning alerts tailored to your Health Profile, report local pollution incidents with offline sync, and explore control-support What-If estimates.",
                 icon = Icons.Outlined.HealthAndSafety,
-                accent = NavyPrimary,
+                accent = CopperAmber,
             ),
         )
     }
@@ -173,7 +180,7 @@ fun OnboardingScreen(
                                 .size(if (idx == pageIndex) 10.dp else 8.dp)
                                 .clip(CircleShape)
                                 .background(
-                                    if (idx == pageIndex) NavyPrimary else MaterialTheme.colorScheme.outline
+                                    if (idx == pageIndex) CopperAmber else MaterialTheme.colorScheme.outline
                                 ),
                         )
                     }
@@ -218,7 +225,7 @@ fun AuthScreen(
         ) {
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Outlined.Air, contentDescription = null, tint = GreenAccent, modifier = Modifier.size(34.dp))
+                Icon(Icons.Outlined.Air, contentDescription = null, tint = CopperAmber, modifier = Modifier.size(34.dp))
                 Column {
                     Text("AIRA Delhi-NCR", style = MaterialTheme.typography.headlineMedium)
                     Text(

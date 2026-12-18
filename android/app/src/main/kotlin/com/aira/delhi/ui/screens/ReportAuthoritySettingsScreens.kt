@@ -525,7 +525,7 @@ fun SettingsScreen(
                 Text("Preferences", style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(6.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text("Dark Mode", style = MaterialTheme.typography.bodyMedium)
+                    Text("Charcoal Dark Theme", style = MaterialTheme.typography.bodyMedium)
                     Switch(checked = isDark, onCheckedChange = { sessionVm.toggleDarkTheme(it) })
                 }
                 Spacer(Modifier.height(6.dp))
